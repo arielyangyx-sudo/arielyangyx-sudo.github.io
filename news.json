@@ -1,0 +1,79 @@
+{
+  "verifiedAt": "2026-12-16",
+  "autoSources": [
+    {
+      "name": "OpenAI News",
+      "feed": "https://openai.com/news/rss.xml",
+      "proxy": "https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fopenai.com%2Fnews%2Frss.xml",
+      "homepage": "https://openai.com/news/"
+    },
+    {
+      "name": "Google AI",
+      "feed": "https://blog.google/technology/ai/rss/",
+      "proxy": "https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fblog.google%2Ftechnology%2Fai%2Frss%2F",
+      "homepage": "https://blog.google/technology/ai/"
+    }
+  ],
+  "items": [
+    {
+      "id": "google-flow-agent-20261215",
+      "title": "Google Flow 推出创作 Agent：一次对话完成 60 秒多镜头视频",
+      "summary": "新 Agent 可在同一会话中规划分镜、生成画面与配音、同步音乐，并针对单个镜头或字幕做局部修改；目前向符合条件的 Google AI Ultra 订阅用户开放早期体验。",
+      "date": "2026-12-15",
+      "source": "Google 官方博客",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview",
+      "tag": "AI 视频",
+      "featured": true
+    },
+    {
+      "id": "kling-45-20261214",
+      "title": "可灵 Kling 4.5 Preview 发布，单次最长生成 45 秒",
+      "summary": "模型升级复杂提示词理解、角色表演、多语言对白与音乐音效，并新增 480p 样片模式，便于先验证创意再生成 1080p 正片。",
+      "date": "2026-12-14",
+      "source": "可灵 AI 官方",
+      "url": "https://kling.ai/feature/kling-4-5-preview",
+      "tag": "AI 视频",
+      "featured": true
+    },
+    {
+      "id": "happywan-20261208",
+      "title": "阿里云 HappyWan 上线：45 秒直出与 70 组多模态参考",
+      "summary": "HappyWan 支持单次生成最长 45 秒视频，最多输入 50 张图片、10 个视频和 10 段音频参考，并支持按时间戳进行视频编辑。",
+      "date": "2026-12-08",
+      "source": "阿里云官方",
+      "url": "https://www.alibabacloud.com/blog/from-brief-to-final-cut-happywan-is-now-available_603885",
+      "tag": "模型发布",
+      "featured": true
+    },
+    {
+      "id": "gpt63-astra-20261211",
+      "title": "OpenAI 发布 GPT-6.3 Astra，强化音视频理解与持续创作",
+      "summary": "新模型可直接理解音频与视频中的动作、语气和场景关系，并支持长时间持续处理同一任务，适用于网页设计、软件构建和内容分析。",
+      "date": "2026-12-11",
+      "source": "OpenAI 官方",
+      "url": "https://openai.com/zh-Hans-CN/index/introducing-gpt-6-3-astra/",
+      "tag": "多模态",
+      "featured": false
+    },
+    {
+      "id": "nano-banana-3-20261208",
+      "title": "Nano Banana 3 进入 Google Search，提升局部编辑与角色一致性",
+      "summary": "Google 表示新图片模型在指令遵循、角色一致性和真实世界知识方面提升，并支持透明背景与更精细的图像编辑。",
+      "date": "2026-12-08",
+      "source": "Google 官方博客",
+      "url": "https://blog.google/products-and-platforms/products/search/nano-banana-3-search/",
+      "tag": "图像生成",
+      "featured": false
+    },
+    {
+      "id": "ai-longfilm-20261207",
+      "title": "AI 动画长片《疍家风云》上线，专业流程与 AI 制作深度结合",
+      "summary": "影片由传统动画主创主导、可灵 AI 提供核心动态影像生成能力，保留了剧本、美术、分镜、三维规划与人工剪辑等专业环节。",
+      "date": "2026-12-07",
+      "source": "央广网",
+      "url": "https://tech.cnr.cn/techgd/20261207/t20261207_527895797.shtml",
+      "tag": "行业案例",
+      "featured": false
+    }
+  ]
+}
