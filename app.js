@@ -180,6 +180,255 @@
     });
   }
 
+  // 免费预约诊断弹窗与套餐选择
+  const diagnosisDialog = document.getElementById("diagnosis-dialog");
+  const diagnosisForm = document.getElementById("diagnosis-form");
+  const diagnosisPlan = document.getElementById("diagnosis-plan");
+
+  function openDiagnosis(plan) {
+    if (!diagnosisDialog) return;
+    if (diagnosisPlan) diagnosisPlan.value = plan || "";
+    if (typeof diagnosisDialog.showModal === "function") {
+      if (!diagnosisDialog.open) diagnosisDialog.showModal();
+    } else {
+      diagnosisDialog.setAttribute("open", "");
+    }
+  }
+
+  function closeDiagnosis() {
+    if (!diagnosisDialog) return;
+    if (typeof diagnosisDialog.close === "function") {
+      if (diagnosisDialog.open) diagnosisDialog.close();
+    } else {
+      diagnosisDialog.removeAttribute("open");
+    }
+  }
+
+  document.querySelectorAll("[data-diagnosis-open]").forEach(function (trigger) {
+    trigger.addEventListener("click", function () {
+      openDiagnosis(trigger.getAttribute("data-plan") || "");
+    });
+  });
+
+  document.querySelectorAll("[data-plan]").forEach(function (button) {
+    if (button.hasAttribute("data-diagnosis-open")) return;
+    button.addEventListener("click", function () {
+      openDiagnosis(button.getAttribute("data-plan") || "");
+    });
+  });
+
+  document.querySelectorAll("[data-diagnosis-close]").forEach(function (btn) {
+    btn.addEventListener("click", closeDiagnosis);
+  });
+
+  if (diagnosisDialog) {
+    diagnosisDialog.addEventListener("click", function (event) {
+      if (event.target === diagnosisDialog) closeDiagnosis();
+    });
+  }
+
+  if (diagnosisForm) {
+    diagnosisForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const data = new FormData(diagnosisForm);
+      const plan = String(diagnosisPlan && diagnosisPlan.value ? diagnosisPlan.value : "免费预约诊断");
+      const subject = "三行 Thirdline 预约诊断：" + plan;
+      const lines = [
+        "咨询方向：" + plan,
+        "姓名：" + (data.get("name") || ""),
+        "手机 / 微信：" + (data.get("contact") || ""),
+        "公司 / 团队：" + (data.get("company") || "未填写"),
+        "感兴趣的方向：" + (data.get("interest") || ""),
+        "当前最想解决的问题：" + (data.get("message") || "未填写")
+      ];
+      const mailto = "mailto:1564596007@qq.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
+      showToast("正在打开邮件客户端，请发送预约邮件");
+      closeDiagnosis();
+      window.location.href = mailto;
+    });
+  }
+
+  // 稳定视频播放器：统一播放/暂停、进度、音量、全屏，并在源失败时自动切换备用格式
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+  const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor"/></svg>';
+  const VOLUME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z" fill="currentColor"/></svg>';
+  const MUTED_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3 2.5-2.5-1.4-1.4L15.1 10.6 12.6 8.1 11.2 9.5l2.5 2.5-2.5 2.5 1.4 1.4 2.5-2.5 2.5 2.5 1.4-1.4L16.5 12z" fill="currentColor"/></svg>';
+  const FULLSCREEN_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" fill="currentColor"/></svg>';
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+    const total = Math.floor(seconds);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return h > 0
+      ? h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0")
+      : m + ":" + String(s).padStart(2, "0");
+  }
+
+  function setupStablePlayer(video) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "stable-player";
+    video.parentNode.insertBefore(wrapper, video);
+    wrapper.appendChild(video);
+
+    video.controls = false;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("preload", "metadata");
+
+    const bigPlay = document.createElement("button");
+    bigPlay.className = "stable-big-play";
+    bigPlay.type = "button";
+    bigPlay.setAttribute("aria-label", "播放视频");
+    bigPlay.innerHTML = PLAY_ICON;
+
+    const controls = document.createElement("div");
+    controls.className = "stable-controls";
+
+    const playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "stable-play-btn";
+    playBtn.setAttribute("aria-label", "播放 / 暂停");
+    playBtn.innerHTML = '<span class="icon-play">' + PLAY_ICON + '</span><span class="icon-pause">' + PAUSE_ICON + "</span>";
+
+    const muteBtn = document.createElement("button");
+    muteBtn.type = "button";
+    muteBtn.className = "stable-mute-btn";
+    muteBtn.setAttribute("aria-label", "静音 / 取消静音");
+    muteBtn.innerHTML = '<span class="icon-volume">' + VOLUME_ICON + '</span><span class="icon-muted">' + MUTED_ICON + "</span>";
+
+    const timeEl = document.createElement("span");
+    timeEl.className = "stable-time";
+    timeEl.textContent = "0:00 / 0:00";
+
+    const progress = document.createElement("input");
+    progress.className = "stable-progress";
+    progress.type = "range";
+    progress.min = "0";
+    progress.max = "100";
+    progress.step = "0.1";
+    progress.value = "0";
+    progress.setAttribute("aria-label", "播放进度");
+
+    const fullBtn = document.createElement("button");
+    fullBtn.type = "button";
+    fullBtn.className = "stable-full-btn";
+    fullBtn.setAttribute("aria-label", "全屏播放");
+    fullBtn.innerHTML = FULLSCREEN_ICON;
+
+    controls.appendChild(playBtn);
+    controls.appendChild(muteBtn);
+    controls.appendChild(timeEl);
+    controls.appendChild(progress);
+    controls.appendChild(fullBtn);
+
+    wrapper.appendChild(bigPlay);
+    wrapper.appendChild(controls);
+
+    function syncTime() {
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      const current = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+      timeEl.textContent = formatTime(current) + " / " + formatTime(duration);
+      if (!progress.matches(":active")) {
+        progress.value = duration > 0 ? String((current / duration) * 100) : "0";
+      }
+    }
+
+    function tryPlay() {
+      wrapper.classList.remove("has-error");
+      const promise = video.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(function (error) {
+          if (error && error.name === "AbortError") return;
+          wrapper.classList.add("has-error");
+          bigPlay.setAttribute("aria-label", "重试播放视频");
+          showToast("播放未启动，请再点一次播放按钮");
+        });
+      }
+    }
+
+    function togglePlay() {
+      if (video.paused || video.ended) {
+        tryPlay();
+      } else {
+        video.pause();
+      }
+    }
+
+    function fallbackSource() {
+      if (video.dataset.fallbackTried === "1") return false;
+      video.dataset.fallbackTried = "1";
+      const sources = Array.from(video.querySelectorAll("source"));
+      if (sources.length < 2) return false;
+      const first = sources[0];
+      first.remove();
+      video.appendChild(first);
+      video.load();
+      return true;
+    }
+
+    bigPlay.addEventListener("click", function (event) {
+      event.stopPropagation();
+      tryPlay();
+    });
+    playBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      togglePlay();
+    });
+    video.addEventListener("click", togglePlay);
+    muteBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      video.muted = !video.muted;
+    });
+    progress.addEventListener("input", function () {
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      if (duration > 0) video.currentTime = (Number(progress.value) / 100) * duration;
+      syncTime();
+    });
+    fullBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      if (document.fullscreenElement === wrapper) {
+        if (document.exitFullscreen) document.exitFullscreen();
+      } else if (wrapper.requestFullscreen) {
+        wrapper.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    });
+
+    video.addEventListener("play", function () {
+      wrapper.classList.remove("has-error");
+      wrapper.classList.add("is-playing");
+    });
+    video.addEventListener("pause", function () {
+      wrapper.classList.remove("is-playing");
+    });
+    video.addEventListener("ended", function () {
+      wrapper.classList.remove("is-playing");
+      syncTime();
+    });
+    video.addEventListener("timeupdate", syncTime);
+    video.addEventListener("durationchange", syncTime);
+    video.addEventListener("loadedmetadata", syncTime);
+    video.addEventListener("volumechange", function () {
+      wrapper.classList.toggle("is-muted", Boolean(video.muted || video.volume === 0));
+    });
+    video.addEventListener("error", function () {
+      if (fallbackSource()) {
+        showToast("已切换备用视频格式，请点击播放");
+        return;
+      }
+      wrapper.classList.add("has-error");
+      bigPlay.setAttribute("aria-label", "重试播放视频");
+      showToast("视频加载失败，请检查网络后重试");
+    });
+
+    syncTime();
+  }
+
+  document.querySelectorAll("video[data-stable-player]").forEach(setupStablePlayer);
+
   function escapeHtml(value) {
     return String(value == null ? "" : value)
       .replace(/&/g, "&amp;")
