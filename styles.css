@@ -885,8 +885,6 @@ em{font-style:normal}
 .pricing-section{padding:64px 0;background:#fff}
 .price-card{padding:26px;border-radius:16px;box-shadow:none}
 .price-featured{box-shadow:none;border-color:#aeb6e6}
-.popular-badge{display:none}
-.price-head em,.plan-desc{display:none}
 .price-card .price{margin:16px 0 20px}
 .price-card .price strong{font-size:42px}
 .plan-features li{font-size:13px}
