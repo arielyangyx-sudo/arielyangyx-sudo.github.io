@@ -128,7 +128,7 @@
       menuToggle.setAttribute("aria-label", isOpen ? "打开导航菜单" : "关闭导航菜单");
       mobileNav.hidden = isOpen;
     });
-    mobileNav.querySelectorAll("a").forEach(function (link) {
+    mobileNav.querySelectorAll("a, button").forEach(function (link) {
       link.addEventListener("click", closeMenu);
     });
     window.addEventListener("resize", function () {
@@ -177,74 +177,6 @@
     });
     certDialog.addEventListener("click", function (event) {
       if (event.target === certDialog) certDialog.close();
-    });
-  }
-
-  // 免费预约诊断弹窗与套餐选择
-  const diagnosisDialog = document.getElementById("diagnosis-dialog");
-  const diagnosisForm = document.getElementById("diagnosis-form");
-  const diagnosisPlan = document.getElementById("diagnosis-plan");
-
-  function openDiagnosis(plan) {
-    if (!diagnosisDialog) return;
-    if (diagnosisPlan) diagnosisPlan.value = plan || "";
-    if (typeof diagnosisDialog.showModal === "function") {
-      if (!diagnosisDialog.open) diagnosisDialog.showModal();
-    } else {
-      diagnosisDialog.setAttribute("open", "");
-    }
-  }
-
-  function closeDiagnosis() {
-    if (!diagnosisDialog) return;
-    if (typeof diagnosisDialog.close === "function") {
-      if (diagnosisDialog.open) diagnosisDialog.close();
-    } else {
-      diagnosisDialog.removeAttribute("open");
-    }
-  }
-
-  document.querySelectorAll("[data-diagnosis-open]").forEach(function (trigger) {
-    trigger.addEventListener("click", function () {
-      openDiagnosis(trigger.getAttribute("data-plan") || "");
-    });
-  });
-
-  document.querySelectorAll("[data-plan]").forEach(function (button) {
-    if (button.hasAttribute("data-diagnosis-open")) return;
-    button.addEventListener("click", function () {
-      openDiagnosis(button.getAttribute("data-plan") || "");
-    });
-  });
-
-  document.querySelectorAll("[data-diagnosis-close]").forEach(function (btn) {
-    btn.addEventListener("click", closeDiagnosis);
-  });
-
-  if (diagnosisDialog) {
-    diagnosisDialog.addEventListener("click", function (event) {
-      if (event.target === diagnosisDialog) closeDiagnosis();
-    });
-  }
-
-  if (diagnosisForm) {
-    diagnosisForm.addEventListener("submit", function (event) {
-      event.preventDefault();
-      const data = new FormData(diagnosisForm);
-      const plan = String(diagnosisPlan && diagnosisPlan.value ? diagnosisPlan.value : "免费预约诊断");
-      const subject = "三行 Thirdline 预约诊断：" + plan;
-      const lines = [
-        "咨询方向：" + plan,
-        "姓名：" + (data.get("name") || ""),
-        "手机 / 微信：" + (data.get("contact") || ""),
-        "公司 / 团队：" + (data.get("company") || "未填写"),
-        "感兴趣的方向：" + (data.get("interest") || ""),
-        "当前最想解决的问题：" + (data.get("message") || "未填写")
-      ];
-      const mailto = "mailto:1564596007@qq.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
-      showToast("正在打开邮件客户端，请发送预约邮件");
-      closeDiagnosis();
-      window.location.href = mailto;
     });
   }
 
