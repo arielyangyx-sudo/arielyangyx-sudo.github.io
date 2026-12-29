@@ -942,9 +942,23 @@ em{font-style:normal}
 .case-card .btn{margin-top:8px;justify-self:start}
 .anchor-flash{outline:3px solid rgba(61,75,177,.28);outline-offset:6px;border-radius:16px}
 .contact-legal{margin:0 0 12px;font-weight:800}
-.wecom-box{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:8px 0 16px;border-bottom:1px solid var(--line)}
+.wecom-box{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center;padding:8px 0 16px;border-bottom:1px solid var(--line)}
 .wecom-qr-btn{padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:zoom-in}
-.wecom-box img,.success-panel img,.qr-dialog img{width:120px;height:120px;object-fit:contain;background:#fff}
+.wecom-box img,.success-panel img,.qr-dialog img,.advisor-qr img{width:200px;height:200px;object-fit:contain;background:#fff;padding:12px;box-sizing:content-box}
+.advisor-qr{margin:0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;width:max-content}
+.advisor-qr figcaption,.advisor-phone{margin:10px 0 0;font-size:13px;line-height:1.6;color:var(--ink)}
+.advisor-hint{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.advisor-hint-pc{display:none}
+.advisor-hint-mobile{display:none}
+body:not(.is-mobile) .advisor-hint-pc{display:block}
+body.is-mobile:not(.is-wechat) .advisor-hint-mobile{display:block}
+.survey-panel{padding:18px 22px 24px}
+.survey-lead{font-size:13px;margin:0 0 10px}
+.survey-frame-wrap{margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}
+.survey-frame-wrap iframe{display:block;width:100%;height:min(68vh,640px);border:0;background:#fff}
+.survey-fallback{color:#b42318;font-size:13px}
+.advisor-block{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.diagnosis-dialog{overflow:auto}
 .wecom-box p,.qr-fallback{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .contact-address{padding-top:16px;display:grid;gap:6px}
 .contact-address small{font-size:11px;color:#8d847a}
@@ -992,7 +1006,8 @@ body.dialog-open .live-float{display:none}
 @media(max-width:640px){
   .lead-form{grid-template-columns:1fr;padding:22px}
   .wecom-box{grid-template-columns:1fr}
-  .wecom-box img{width:168px;height:168px}
+  .wecom-box img,.advisor-qr img{width:200px;height:200px}
+  .survey-frame-wrap iframe{height:62vh}
   .live-banner,.live-ended{padding:18px}
   .live-banner h2,.live-ended h2{font-size:24px}
   .live-float{right:12px;left:auto;bottom:calc(12px + env(safe-area-inset-bottom))}

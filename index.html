@@ -14,7 +14,7 @@
   <title>三行 Thirdline｜AI 内容营销与 FDE 部署</title>
   <link rel="canonical" href="https://thirdline-ai.app.workbuddy.host/?sharecode=UNJAYIMV2B&amp;shareId=31f7433541024626a9b351b32afac0c3">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261229d">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <script type="application/ld+json">
   {
@@ -445,20 +445,23 @@
           <div class="contact-points"><span><svg><use href="#i-check"/></svg> 半天走访 / 线上连线</span><span><svg><use href="#i-check"/></svg> 3 条优先改进项</span><span><svg><use href="#i-check"/></svg> 不急着卖方案</span></div>
           <div class="contact-inline-form" id="contact-form-wrap">
             <h3>免费半天诊断预约</h3>
-            <form class="lead-form" id="contact-diagnosis-form" data-lead-form="diagnosis" novalidate></form>
+            <p>填写问卷预约诊断，提交后可添加企业微信；也可以直接联系 17782310652。</p>
+            <button class="btn btn-primary" type="button" data-diagnosis-open data-entry="contact">免费预约诊断</button>
           </div>
         </div>
         <div class="contact-card reveal">
           <div class="contact-card-head"><span>联系三行 Thirdline</span><em>成都 · FDE 部署</em></div>
           <p class="contact-legal">四川浩衍枢明人工智能有限公司</p>
           <div class="wecom-box">
-            <button class="wecom-qr-btn" type="button" data-qr-open>
-              <img src="assets/wecom-qr.png" alt="添加我的企业微信" width="228" height="228" data-wecom-qr>
-            </button>
+            <figure class="advisor-qr">
+              <img src="assets/qr-wecom-ariel.png?v=20261229d" alt="企业微信二维码，添加商务顾问" width="228" height="228" data-wecom-qr>
+            </figure>
             <div>
-              <b>添加我的企业微信</b>
-              <p>微信内可长按识别。二维码无法显示时，请直接拨打电话或发送邮件。</p>
-              <p class="qr-fallback" data-qr-fallback hidden>企业微信二维码暂时无法显示，请拨打 17782310652 或发送邮件至 1564596007@qq.com。</p>
+              <b>添加商务顾问</b>
+              <p>长按识别二维码添加商务顾问，备注“诊断+门店名”</p>
+              <p class="advisor-hint advisor-hint-pc">请用微信扫码添加商务顾问</p>
+              <p class="advisor-hint advisor-hint-mobile">如无法长按识别，请保存二维码后用微信扫一扫，或复制下方微信号添加</p>
+              <p class="qr-fallback" data-qr-fallback hidden>企业微信二维码暂时无法显示，请拨打 17782310652 或复制微信号添加。</p>
             </div>
           </div>
           <a class="contact-row" href="tel:17782310652"><svg><use href="#i-phone"/></svg><span><small>电话 / 微信同号</small><b>177 8231 0652</b></span><svg class="row-arrow"><use href="#i-up-right"/></svg></a>
@@ -504,8 +507,27 @@
       </div>
       <button class="dialog-close" type="button" data-diagnosis-close aria-label="关闭预约窗口">×</button>
     </div>
-    <form id="diagnosis-form" class="lead-form" data-lead-form="diagnosis" novalidate></form>
-    <div class="lead-success" id="diagnosis-success" hidden></div>
+    <div class="survey-panel" id="diagnosis-survey">
+      <p class="survey-lead">填写问卷预约诊断，提交后可添加企业微信；也可以直接联系 17782310652。</p>
+      <p><a class="text-link" id="survey-open-link" href="https://wj.qq.com/s2/29227949/in7u/" target="_blank" rel="noopener">单独打开问卷</a></p>
+      <div class="survey-frame-wrap">
+        <iframe id="diagnosis-survey-frame" title="免费半天诊断预约问卷" loading="eager"></iframe>
+      </div>
+      <p class="survey-fallback" id="survey-fallback" hidden>问卷暂时无法在本页打开，请点击“单独打开问卷”，或使用下方电话和微信联系。</p>
+      <div class="advisor-block" data-advisor-block></div>
+    </div>
+  </dialog>
+
+  <dialog class="diagnosis-dialog" id="advisor-return-dialog" aria-labelledby="advisor-return-title">
+    <div class="diagnosis-head">
+      <div>
+        <span class="kicker">WECOM</span>
+        <h2 id="advisor-return-title">添加商务顾问</h2>
+        <p>如已提交问卷，可添加商务顾问确认诊断时间。官网无法确认问卷是否已经提交。</p>
+      </div>
+      <button class="dialog-close" type="button" data-return-close aria-label="关闭返回提示">×</button>
+    </div>
+    <div class="advisor-block" data-advisor-block></div>
   </dialog>
 
   <dialog class="diagnosis-dialog" id="live-dialog" aria-labelledby="live-dialog-title">
@@ -537,8 +559,8 @@
 
   <dialog class="qr-dialog" id="qr-dialog" aria-label="企业微信二维码大图">
     <button class="dialog-close" type="button" data-qr-close aria-label="关闭二维码">×</button>
-    <img src="assets/wecom-qr.png" alt="添加我的企业微信" width="228" height="228" data-wecom-qr>
-    <p>添加我的企业微信。微信内请长按识别。</p>
+    <img src="assets/qr-wecom-ariel.png?v=20261229d" alt="企业微信二维码，添加商务顾问" width="228" height="228" data-wecom-qr>
+    <p>长按识别二维码添加商务顾问，备注“诊断+门店名”</p>
   </dialog>
 
   <aside class="live-float" id="live-float" hidden>
@@ -556,7 +578,7 @@
     </div>
     <img src="assets/workbuddy-cert.webp" alt="腾讯云认证证书：胡田丰获授腾讯 WorkBuddy 效率智能体应用师，证书编号 CEA–01283，有效期至 2028 年 9 月 23 日" width="1440" height="984">
   </dialog>
-  <script src="app.js"></script>
-  <script src="lead.js"></script>
+  <script src="app.js?v=20261229d"></script>
+  <script src="lead.js?v=20261229d"></script>
 </body>
 </html>

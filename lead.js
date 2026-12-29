@@ -10,7 +10,12 @@
   var SUCCESS_DIAGNOSIS = "预约已提交，我们将在 1 个工作日内联系您确认时间（提交预约不等于已锁定具体时段）";
   var SUCCESS_LIVE = "报名已提交。平台与入口将在报名后通过企业微信发送。";
 
+  var SURVEY_URL = "https://wj.qq.com/s2/29227949/in7u/";
+  var QR_SRC = "assets/qr-wecom-ariel.png?v=20261229d";
   var diagnosisDialog = document.getElementById("diagnosis-dialog");
+  var returnDialog = document.getElementById("advisor-return-dialog");
+  var surveyFrame = document.getElementById("diagnosis-survey-frame");
+  var surveyFallback = document.getElementById("survey-fallback");
   var liveDialog = document.getElementById("live-dialog");
   var privacyDialog = document.getElementById("privacy-dialog");
   var qrDialog = document.getElementById("qr-dialog");
@@ -122,7 +127,7 @@
   }
 
   function fillForms() {
-    document.querySelectorAll("[data-lead-form]").forEach(function (form) {
+    document.querySelectorAll('[data-lead-form="live"]').forEach(function (form) {
       if (form.dataset.ready === "1") return;
       form.innerHTML = fieldHtml(form.getAttribute("data-lead-form"));
       form.dataset.ready = "1";
@@ -189,7 +194,7 @@
       '<div class="success-panel">' +
         "<h3>" + title + "</h3>" +
         "<p>线索编号 " + leadId + "。请添加企业微信，方便我们确认时间或发送直播入口。</p>" +
-        '<img src="assets/wecom-qr.png" alt="添加我的企业微信" width="228" height="228" data-wecom-qr>' +
+        '<img src="' + QR_SRC + '" alt="企业微信二维码，添加商务顾问" width="228" height="228" data-wecom-qr>' +
         '<p class="qr-fallback" data-qr-fallback hidden>二维码暂时无法显示，请拨打 ' + PHONE + " 或发送邮件至 " + EMAIL + "。</p>" +
         '<div class="success-actions">' +
           '<a class="btn btn-primary" href="tel:' + PHONE + '">拨打 ' + PHONE + "</a>" +
@@ -201,7 +206,7 @@
 
   function markQrMissing(img) {
     img.hidden = true;
-    var host = img.closest(".wecom-box, .success-panel, .qr-dialog, .wecom-qr-btn") || img.parentNode;
+    var host = img.closest(".advisor-block, .wecom-box, .success-panel, .qr-dialog, .advisor-qr") || img.parentNode;
     var box = host.querySelector("[data-qr-fallback]") || (host.parentNode && host.parentNode.querySelector("[data-qr-fallback]"));
     if (box) box.hidden = false;
   }
@@ -451,30 +456,134 @@
     if (industryField && industry) industryField.value = industry;
   }
 
+  function isWeChat() {
+    return /MicroMessenger/i.test(navigator.userAgent || "");
+  }
+
+  function isMobileBrowser() {
+    return window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+  }
+
+  function advisorMarkup() {
+    return (
+      '<figure class="advisor-qr">' +
+        '<img src="' + QR_SRC + '" alt="企业微信二维码，添加商务顾问" width="228" height="228" data-wecom-qr>' +
+        "<figcaption>长按识别二维码添加商务顾问，备注“诊断+门店名”</figcaption>" +
+      "</figure>" +
+      '<p class="advisor-hint advisor-hint-pc">请用微信扫码添加商务顾问</p>' +
+      '<p class="advisor-hint advisor-hint-mobile">如无法长按识别，请保存二维码后用微信扫一扫，或复制下方微信号添加</p>' +
+      '<p class="qr-fallback" data-qr-fallback hidden>企业微信二维码暂时无法显示，请拨打 17782310652 或复制微信号添加。</p>' +
+      '<p class="advisor-phone">电话 / 微信同号 <b>17782310652</b></p>' +
+      '<div class="success-actions">' +
+        '<button class="btn btn-ghost" type="button" data-copy="17782310652">复制微信号</button>' +
+        '<a class="btn btn-primary" href="tel:17782310652">一键拨打</a>' +
+      "</div>"
+    );
+  }
+
+  function renderAdvisorBlocks() {
+    document.querySelectorAll("[data-advisor-block]").forEach(function (node) {
+      node.innerHTML = advisorMarkup();
+    });
+    bindQrFallback(document);
+    bindAdvisorCopy(document);
+    document.body.classList.toggle("is-wechat", isWeChat());
+    document.body.classList.toggle("is-mobile", isMobileBrowser());
+  }
+
+  function bindAdvisorCopy(root) {
+    (root || document).querySelectorAll("[data-advisor-block] [data-copy]").forEach(function (button) {
+      if (button.dataset.copyBound === "1") return;
+      button.dataset.copyBound = "1";
+      button.addEventListener("click", async function () {
+        var text = button.getAttribute("data-copy") || "";
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            var input = document.createElement("textarea");
+            input.value = text;
+            input.setAttribute("readonly", "");
+            input.style.position = "fixed";
+            input.style.opacity = "0";
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand("copy");
+            input.remove();
+          }
+          showToast("已复制微信号");
+        } catch (error) {
+          showToast("复制失败，请手动复制");
+        }
+      });
+    });
+  }
+
+  function markSurveyLeft() {
+    try { sessionStorage.setItem("tl_survey_left", "1"); } catch (error) {}
+  }
+
+  function leaveToSurvey() {
+    markSurveyLeft();
+    window.location.href = SURVEY_URL;
+  }
+
+  function showReturnPanel() {
+    var left = false;
+    try {
+      left = sessionStorage.getItem("tl_survey_left") === "1" || sessionStorage.getItem("tl_survey_pending_return") === "1";
+    } catch (error) {}
+    if (!left) return;
+    if (document.visibilityState && document.visibilityState !== "visible") return;
+    try {
+      sessionStorage.removeItem("tl_survey_left");
+      sessionStorage.removeItem("tl_survey_pending_return");
+    } catch (error) {}
+    renderAdvisorBlocks();
+    openDialog(returnDialog);
+  }
+
+  function loadSurveyFrame() {
+    if (!surveyFrame) return;
+    if (surveyFallback) surveyFallback.hidden = true;
+    var settled = false;
+    var timer = window.setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      if (surveyFallback) surveyFallback.hidden = false;
+      leaveToSurvey();
+    }, 8000);
+    surveyFrame.onload = function () {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+    };
+    surveyFrame.onerror = function () {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      if (surveyFallback) surveyFallback.hidden = false;
+      leaveToSurvey();
+    };
+    surveyFrame.src = SURVEY_URL;
+  }
+
   function openDiagnosis(options) {
     options = options || {};
     state.plan = options.plan || "";
     state.industry = options.industry || "";
     state.entry = options.entry || "unknown";
-    fillForms();
-    var form = document.getElementById("diagnosis-form");
-    var success = document.getElementById("diagnosis-success");
-    if (form) {
-      form.hidden = false;
-      loadDraft(form);
-      applyIndustry(form, state.industry);
-    }
-    if (success) success.hidden = true;
     if (planLabel) {
       planLabel.hidden = !state.plan;
       planLabel.textContent = state.plan ? "已选套餐：" + state.plan : "";
     }
-    if (window.innerWidth <= 640 && document.getElementById("contact-diagnosis-form") && options.preferInline) {
-      scrollToId("contact");
-      applyIndustry(document.getElementById("contact-diagnosis-form"), state.industry);
+    renderAdvisorBlocks();
+    if (isWeChat()) {
+      leaveToSurvey();
       return;
     }
     openDialog(diagnosisDialog);
+    loadSurveyFrame();
   }
 
   function openLive() {
@@ -600,8 +709,16 @@
 
   fillForms();
   captureAttribution();
+  renderAdvisorBlocks();
   bindQrFallback(document);
   loadLiveConfig();
+  document.addEventListener("visibilitychange", showReturnPanel);
+  window.addEventListener("pageshow", showReturnPanel);
+  window.addEventListener("pagehide", function () {
+    try {
+      if (sessionStorage.getItem("tl_survey_left") === "1") sessionStorage.setItem("tl_survey_pending_return", "1");
+    } catch (error) {}
+  });
   handleHash();
   window.addEventListener("hashchange", handleHash);
   document.addEventListener("focusin", updateFloat);
@@ -643,6 +760,13 @@
   document.querySelectorAll("[data-diagnosis-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeDialog(diagnosisDialog); });
   });
+  document.querySelectorAll("[data-return-close]").forEach(function (btn) {
+    btn.addEventListener("click", function () { closeDialog(returnDialog); });
+  });
+  var surveyOpenLink = document.getElementById("survey-open-link");
+  if (surveyOpenLink) {
+    surveyOpenLink.addEventListener("click", function () { markSurveyLeft(); });
+  }
   document.querySelectorAll("[data-live-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeDialog(liveDialog); });
   });
@@ -670,7 +794,7 @@
     }
   });
 
-  [diagnosisDialog, liveDialog, privacyDialog, qrDialog].forEach(function (dialog) {
+  [diagnosisDialog, returnDialog, liveDialog, privacyDialog, qrDialog].forEach(function (dialog) {
     if (!dialog) return;
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) closeDialog(dialog);
